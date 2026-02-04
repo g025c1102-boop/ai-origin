@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>デジタル猫時計</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8ff;
+        }
+        #digital-clock {
+            font-size: 3rem;
+            margin: 20px 0;
+            color: #333;
+        }
+        .cat-container {
+            width: 500px;
+            height: 400px;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            background-color: #ddd;
+        }
+        #cat-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* フェードイン・アウトの設定 */
+            transition: opacity 0.8s ease-in-out;
+            opacity: 1;
+        }
+        /* 透明にするためのクラス */
+        .fade-out {
+            opacity: 0 !important;
+        }
+    </style>
+</head>
+<body>
+    <h1>😸猫時計</h1>
+    <div id="digital-clock">00:00:00</div>
+
+    <div class="cat-container">
+        <img id="cat-image" src="" alt="ねこ">
+    </div>
+
+    <script>
+        const clockDiv = document.getElementById('digital-clock');
+        const catImg = document.getElementById('cat-image');
+
+        // 時計の更新
+        function updateClock(){
+            const now = new Date();
+            clockDiv.innerText = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock(); // 最初の一回を実行
+
+        // 猫画像の取得
+        async function getCatImage(){
+            // フェードアウト開始
+            catImg.classList.add('fade-out');
+
+            try {
+                const res = await fetch("https://api.thecatapi.com/v1/images/search");
+                const data = await res.json();
+                
+                // 画像の読み込みが完了してからフェードインさせるための処理
+                const nextImgUrl = data[0].url;
+                
+                // 新しい画像をプリロード（読み込み完了を待つ）
+                const tempImg = new Image();
+                tempImg.src = nextImgUrl;
+                tempImg.onload = () => {
+                    catImg.src = nextImgUrl;
+                    catImg.classList.remove('fade-out'); // フェードイン
+                };
+            } catch (error) {
+                console.error("画像取得に失敗しました", error);
+            }
+        }
+
+        // 5秒ごとに実行
+        setInterval(getCatImage, 5000);
+        // 最初の1枚を表示
+        getCatImage();
+    </script>
+</body>
+</html>
